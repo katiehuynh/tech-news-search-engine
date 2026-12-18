@@ -1,5 +1,9 @@
 # Tech News Search Engine: Web UI (Spring Boot, Option B)
 
+> Originally developed as a group project for CIT 5940 at
+> [npfinn/CIT5940-Group-Project](https://github.com/npfinn/CIT5940-Group-Project).
+> This is my personal copy. I built the Spring Boot web app and REST API on top of the team's search engine.
+
 A web interface and REST API for our CIT 5940 Tech News Search Engine. The web app reuses the
 command-line project's data, processor and logging tiers unchanged: Spring Boot wires them
 together with dependency injection, a REST controller exposes them as JSON, and a static
