@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech News Search Engine</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">TN</span>
+            <div>
+                <h1>Tech News Search</h1>
+                <p class="brand-sub" id="headerCount">Loading articles…</p>
+            </div>
+        </div>
+        <span class="api-status" id="apiStatus" title="Backend status">
+            <span class="dot"></span><span class="api-status-text">Connecting</span>
+        </span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Features">
+        <button class="tab active" role="tab" aria-selected="true" data-panel="search">Keyword search</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="dates">Date range</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="topics">Top topics</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="trends">Topic trend</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="stats">Stats</button>
+    </nav>
+</header>
+
+<main class="container">
+
+    <!-- ========== Keyword search + autocomplete ========== -->
+    <section class="panel active" id="panel-search" role="tabpanel">
+        <div class="panel-head">
+            <h2>Keyword search</h2>
+            <p>Finds articles containing <strong>all</strong> of your keywords (case-insensitive). Suggestions appear as you type.</p>
+        </div>
+        <form class="card form" id="searchForm" novalidate autocomplete="off">
+            <div class="field grow">
+                <label for="searchInput">Keywords</label>
+                <div class="ac-wrap">
+                    <input id="searchInput" type="text" placeholder="e.g. bitcoin hackers"
+                           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="acList">
+                    <ul class="ac-list" id="acList" role="listbox" hidden></ul>
+                </div>
+            </div>
+            <button class="btn primary" type="submit">Search</button>
+        </form>
+        <div class="status" id="searchStatus" aria-live="polite"></div>
+        <ol class="results" id="searchResults"></ol>
+    </section>
+
+    <!-- ========== Date range ========== -->
+    <section class="panel" id="panel-dates" role="tabpanel" hidden>
+        <div class="panel-head">
+            <h2>Articles by date range</h2>
+            <p>All article titles published between two dates, inclusive, oldest first. Format: <code>YYYY-MM-DD</code>.</p>
+        </div>
+        <form class="card form" id="dateForm" novalidate autocomplete="off">
+            <div class="field">
+                <label for="startDate">Start date</label>
+                <div class="picker">
+                    <input id="startDate" type="text" placeholder="YYYY-MM-DD" inputmode="numeric">
+                    <button type="button" class="picker-btn" data-picker="startDate" aria-label="Pick start date">📅</button>
+                    <input type="date" class="native-picker" tabindex="-1" aria-hidden="true" data-for="startDate">
+                </div>
+            </div>
+            <div class="field">
+                <label for="endDate">End date</label>
+                <div class="picker">
+                    <input id="endDate" type="text" placeholder="YYYY-MM-DD" inputmode="numeric">
+                    <button type="button" class="picker-btn" data-picker="endDate" aria-label="Pick end date">📅</button>
+                    <input type="date" class="native-picker" tabindex="-1" aria-hidden="true" data-for="endDate">
+                </div>
+            </div>
+            <button class="btn primary" type="submit">Find articles</button>
+        </form>
+        <div class="status" id="dateStatus" aria-live="polite"></div>
+        <ol class="results" id="dateResults"></ol>
+    </section>
+
+    <!-- ========== Top topics ========== -->
+    <section class="panel" id="panel-topics" role="tabpanel" hidden>
+        <div class="panel-head">
+            <h2>Top topics for a month</h2>
+            <p>The most frequent words (titles and bodies, stop words removed) in one month. Format: <code>YYYY-MM</code>.</p>
+        </div>
+        <form class="card form" id="topicsForm" novalidate autocomplete="off">
+            <div class="field">
+                <label for="topicsPeriod">Month</label>
+                <input id="topicsPeriod" type="text" placeholder="YYYY-MM" inputmode="numeric">
+            </div>
+            <div class="field narrow">
+                <label for="topicsN">How many</label>
+                <input id="topicsN" type="number" min="1" max="100" value="10">
+            </div>
+            <button class="btn primary" type="submit">Show topics</button>
+        </form>
+        <div class="status" id="topicsStatus" aria-live="polite"></div>
+        <div id="topicsResults"></div>
+    </section>
+
+    <!-- ========== Topic trend ========== -->
+    <section class="panel" id="panel-trends" role="tabpanel" hidden>
+        <div class="panel-head">
+            <h2>Topic popularity trend</h2>
+            <p>How often one word appears in each month of an inclusive range. Months use <code>YYYY-MM</code>.</p>
+        </div>
+        <form class="card form" id="trendForm" novalidate autocomplete="off">
+            <div class="field grow">
+                <label for="trendTopic">Topic word</label>
+                <input id="trendTopic" type="text" placeholder="e.g. bitcoin">
+            </div>
+            <div class="field">
+                <label for="trendStart">Start month</label>
+                <input id="trendStart" type="text" placeholder="YYYY-MM" inputmode="numeric">
+            </div>
+            <div class="field">
+                <label for="trendEnd">End month</label>
+                <input id="trendEnd" type="text" placeholder="YYYY-MM" inputmode="numeric">
+            </div>
+            <button class="btn primary" type="submit">Show trend</button>
+        </form>
+        <div class="status" id="trendStatus" aria-live="polite"></div>
+        <div id="trendResults"></div>
+    </section>
+
+    <!-- ========== Stats ========== -->
+    <section class="panel" id="panel-stats" role="tabpanel" hidden>
+        <div class="panel-head">
+            <h2>Data statistics</h2>
+            <p>Summary of the articles loaded at startup.</p>
+        </div>
+        <div class="status" id="statsStatus" aria-live="polite"></div>
+        <div class="stat-grid" id="statsResults"></div>
+        <button class="btn" id="statsRefresh" type="button">Refresh</button>
+    </section>
+</main>
+
+<!-- ========== Article details ========== -->
+<dialog class="modal" id="articleModal" aria-labelledby="modalTitle">
+    <div class="modal-inner">
+        <button class="modal-close" type="button" id="modalClose" aria-label="Close">×</button>
+        <div id="modalBody"></div>
+    </div>
+</dialog>
+
+<footer class="footer">CIT 5940 · Tech News Search Engine · Spring Boot web UI</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
